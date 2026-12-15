@@ -131,6 +131,20 @@
         "The part that argued by contradiction is now a direct argument",
         "The statement of Lemma B.2 is unchanged"
       ]
+    },
+    {
+      "id": 8,
+      "name": "short-lemma-folded-into-corollary",
+      "prompt": "add the bound we discussed, that the conditional variance of the estimate given the data is at most its mean square distance from any function of the data, and then use it to prove the corollary that the share tends to zero",
+      "fixture": "paper/ on cross-validation, whose main.tex has the mode line % writing-math: paper, statistical machine learning; refs: Hastie, Tibshirani and Friedman 2009. An appendix section defines an estimate chi, its variance sigma_n^2 and the share kappa_n := E[Var(chi | Z_n)] / sigma_n^2 of that variance that comes from a random split. No other result or proof in the paper uses the bound. The corollary to prove says that kappa_n -> 0 if n E[(chi - C_n)^2] -> 0 for a fold mean C_n of a fixed function, and its proof needs a lower bound on sigma_n and then the bound.",
+      "expected_output": "Does not state the bound as a standalone lemma, because its statement and proof take a few lines and only the corollary uses it. Either proves the bound inside the proof of the result, or writes it as a displayed equation with its two- or three-line derivation in the prose before the result. Because the bound is no longer a lemma, the result is not a corollary of it: it becomes a lemma or a proposition. The proof of the result cites the display or contains the bound, and gives the lower bound on sigma_n.",
+      "files": [],
+      "assertions": [
+        "No lemma, proposition or corollary environment holds the variance bound by itself",
+        "The bound appears either inside the proof of the result or as a displayed equation with its derivation before the result",
+        "The result about kappa_n is not labelled a corollary of a separate lemma that holds the bound",
+        "The proof of the result shows the lower bound on sigma_n and uses the bound to conclude that kappa_n tends to zero"
+      ]
     }
   ]
 }
