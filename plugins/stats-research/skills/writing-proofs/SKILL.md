@@ -154,19 +154,20 @@ A sentence describes algebra when it has one or more of these signs:
 To fix such a sentence:
 
 1. Write the relation as a display, with each quantity as a formula. Write a chain of steps as one aligned display, with one relation on each line.
-2. Before the display, name the facts that the step uses, in the order of its lines, such as "Minkowski's inequality, then Jensen's inequality, then the quadratic bound give". When a line needs more than a name, say what it uses after the display.
-3. When the proof uses an expression more than once, or refers to it by a phrase such as "the first part" or "the replacement error", give it a symbol, with a scope phrase (see the `writing-math` skill).
-4. Write the constant of a bound, such as $28M^2$, or name it as a symbol and say what it depends on. Do not write "at most a constant times".
+2. When a bound comes from the expansion of a moment, a power or a sum, write the expansion in the chain, not in a sentence. The first line is the expanded form, such as a sum over one row and a sum over pairs of distinct rows. The next lines simplify and bound it, and the last line has the constant. Before the chain, display the bounds on one term that its lines use. Do not display only the result of the expansion, because the reader must then expand again to check the constant.
+3. Before the display, name the facts that the step uses, in the order of its lines, such as "Minkowski's inequality, then Jensen's inequality, then the quadratic bound give". When a line needs more than a name, say what it uses after the display.
+4. When the proof uses an expression more than once, or refers to it by a phrase such as "the first part" or "the replacement error", give it a symbol, with a scope phrase (see the `writing-math` skill).
+5. Write the constant of a bound, such as $28M^2$, or name it as a symbol and say what it depends on. Do not write "at most a constant times".
 
 Prose is right for what is not algebra: the plan of a proof, the reason for a step, what a step conditions on ("given the rows outside fold $v$, the fit is fixed"), and the paragraph after a statement that says in words what a formula means. A short inline formula is also fine for a fact that is used once and that a reader takes in at a glance, such as $\mathbb V[\bar X_n] = \sigma^2/n$.
 
 Three sentences from one appendix that fail this rule, and their fixes:
 
-- "Expanding the fourth power of a mean of independent mean-zero terms bounded by $4M$ shows that $n^2$ times the fourth mean of the first part of each term is at most a constant times the mean square distance $\mathbb E\|\ell(\hat g) - \ell(g^*)\|^2$ between the loss of the inner fit and the loss of the fixed function $g^*$." Fix: give the first part a symbol $U$, name the expansion as the reason, and display $n^2\,\mathbb E[U^4] \le 28M^2(n/m)^2\,\mathbb E\|\ell(\hat g) - \ell(g^*)\|^2$ as the first line of a chain.
+- "Expanding the fourth power of a mean of independent mean-zero terms bounded by $4M$ shows that $n^2$ times the fourth mean of the first part of each term is at most a constant times the mean square distance $\mathbb E\|\ell(\hat g) - \ell(g^*)\|^2$ between the loss of the inner fit and the loss of the fixed function $g^*$." Fix: give the first part a symbol $U$. In a scope phrase, give the centered term and the fold size the symbols $\hat w$ and $m$. Display the bounds on one term, $|\hat w| \le 4M$ and $\mathbb P\hat w^2 \le \|\ell(\hat g) - \ell(g^*)\|^2 \le 4M^2$. Then write the expansion as an aligned chain that ends at $\mathbb E[U^4] \le (28M^2/m^2)\,\mathbb E\|\ell(\hat g) - \ell(g^*)\|^2$. Its lines are the sum over one row and over pairs of distinct rows, then the moments of IID rows, then the bounds on one term, then the constant 28. The prose before the chain only names the fact that each line uses.
 - "By the Cauchy–Schwarz inequality, the mean square distance from the per-fold estimate to the statistic is at most the product of the square root of the fourth mean of the replacement error, which is $o(n^{-1})$, and [a second fourth mean], which is $O(n^{-1})$ by Minkowski's inequality and the bound on the gap." Fix: a two-line display, the Cauchy–Schwarz bound and then Minkowski's bound on the second factor, and one sentence after it on why the product tends to zero.
 - "The rate condition of the corollary makes $n$ times the mean square of this bound tend to zero." Fix: display $n\,\mathbb E[(\mathbb P\hat\varphi - \mathbb P\varphi)^2] \le (2n/\varepsilon^2)\sum_a \mathbb E[\|\hat\pi - \pi\|^2\,\|\hat\mu_a - \mu_a\|^2] \to 0$, and name the fact that gives the factor 2.
 
-[references/examples.md](references/examples.md) has the first of these, as one step of a proof before and after the fix.
+[references/examples.md](references/examples.md) has the first of these, as one step of a proof before and after the fix. Read it before you write a bound that comes from an expansion.
 
 ## Correctness
 
