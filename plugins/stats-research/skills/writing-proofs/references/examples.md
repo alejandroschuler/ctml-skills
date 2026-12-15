@@ -5,8 +5,9 @@ Contents:
 - A statement, before and after the statement rules
 - A proof in prose, with a plan and the facts that each step uses
 - The same proof in numbered steps
+- A step of a proof, with its algebra in prose and then in a display
 
-Both examples are about the cross-fit AIPW estimator $\hat\psi$ of a mean outcome $\psi$, with propensity score $\pi$, outcome regression $\mu$, and efficient influence function $\varphi$.
+The first three examples are about the cross-fit AIPW estimator $\hat\psi$ of a mean outcome $\psi$, with propensity score $\pi$, outcome regression $\mu$, and efficient influence function $\varphi$.
 
 ## A statement
 
@@ -122,3 +123,46 @@ In this proof, let $\epsilon > 0$ be the bound in (Overlap).
 The steps are cited with a plain `\ref`, because `\cref` names a list item "item".
 
 Read alone, the claims of steps 1 to 4 give the plan. Each proof under a step names the conditions, steps and lemmas that it uses, so a reader can check that every condition of the theorem is used.
+
+## Algebra in a display
+
+This step comes from a proof that an inner cross-validation estimate is close to a statistic that does not use the inner folds. The fit $\hat g$ was trained without the $m$ rows of one validation fold, $g^*$ is a fixed function, the loss $\ell$ is bounded by $M$, and $K$ is its Lipschitz constant in the prediction. The proof needs $n^2\,\mathbb E[U^4] \to 0$ for the first part $U$ of each term of the estimate.
+
+Before:
+
+```latex
+Given the fit $\hat g$, the $m$ rows of the validation fold are IID draws from $\mathbb P$ that $\hat g$ does not use.
+Expanding the fourth power of a mean of independent mean-zero terms bounded by $4M$ shows that $n^2$ times the fourth mean of the first part of each term is at most a constant times the mean square distance $\mathbb E\|\ell(\hat g) - \ell(g^*)\|^2$ between the loss of the fit and the loss of the fixed function $g^*$.
+The Lipschitz bound, with its constant $K$, and Jensen's inequality bound that mean square:
+\[
+  \mathbb E\|\ell(\hat g) - \ell(g^*)\|^2
+  \le K^2\,\mathbb E\|\hat g - g^*\|^2
+  \le K^2\bigl(\mathbb E\|\hat g - g^*\|^8\bigr)^{1/4}
+  \to 0.
+\]
+```
+
+After:
+
+```latex
+In this proof, let $U := (\mathbb P_m - \mathbb P)\{\ell(\hat g) - \ell(g^*)\}$, where $\mathbb P_m$ is the mean over the $m$ rows of the validation fold.
+Given the fit $\hat g$, these rows are IID draws from $\mathbb P$ that $\hat g$ does not use, so $U$ is a mean of $m$ IID terms with mean zero, each bounded by $4M$ and with variance at most $\|\ell(\hat g) - \ell(g^*)\|^2$.
+In the fourth power of this mean, a product in which some row appears exactly once has mean zero.
+This and the bounds on each term give the first inequality below, and the Lipschitz bound and Jensen's inequality give the other two:
+\[
+  \begin{aligned}
+    n^2\,\mathbb E[U^4]
+    &\le 28M^2\Bigl(\frac{n}{m}\Bigr)^2\,\mathbb E\|\ell(\hat g) - \ell(g^*)\|^2 \\
+    &\le 28M^2K^2\Bigl(\frac{n}{m}\Bigr)^2\,\mathbb E\|\hat g - g^*\|^2 \\
+    &\le 28M^2K^2\Bigl(\frac{n}{m}\Bigr)^2\bigl(\mathbb E\|\hat g - g^*\|^8\bigr)^{1/4}
+    \to 0.
+  \end{aligned}
+\]
+```
+
+What changed:
+
+- The phrase "the first part of each term" became the symbol $U$, so that a display can use it.
+- The claim that "$n^2$ times the fourth mean ... is at most a constant times the mean square distance" became the first line of the display, with its constant $28M^2(n/m)^2$.
+- The facts behind each line are named before the display, in the order of the lines: the products with mean zero, the bounds on each term, the Lipschitz bound and Jensen's inequality.
+- The two inequalities that bounded the mean square joined the first one in one chain. The reader sees the whole step in one place.
