@@ -64,6 +64,26 @@ Write a statement in four parts, in this order. Leave out a part that has nothin
 
 The Let part names objects and does not impose conditions. "Let $f$ be a Lipschitz function" puts a condition where the reader does not look for one. Write "Let $f \colon \mathbb{R} \to \mathbb{R}$ be a function", and put "$f$ is Lipschitz" in the Suppose part or the If part.
 
+Write the Let part as short sentences, one for each group of related objects:
+
+- Put the objects that the result introduces into groups of related objects, such as the fits, and then the estimates made from the fits.
+- Write one Let sentence for each group, with at most two or three objects in it. Do not chain "let $A$ ..., let $B$ ..., and let $C$ ..." in one sentence.
+- Keep Let sentences and Suppose sentences separate. Do not put a condition in a Let sentence, and do not define an object in a Suppose sentence.
+
+These rules also apply to the definitions in a proof, where each Let sentence also needs a scope phrase (see the `writing-math` skill). For example, this Let sentence names four objects and puts a condition in a clause:
+
+```latex
+Let $\hat g_{n,v}$ be the fit of the learner without the rows of outer fold $v$, let $\hat g_{n,v,v'}$ be its fit without the rows of outer fold $v$ and inner fold $v'$, let $\hat L_{n,v}$ be the test loss of $\hat g_{n,v}$ on outer fold $v$, and let $\hat R_{n,v}$ be the inner CV estimate of \cref{eq:inner-cv}, where the loss $\ell$ is bounded.
+```
+
+Write it as a Let sentence for the fits, a Let sentence for the estimates made from them, and a Suppose sentence for the condition:
+
+```latex
+Let $\hat g_{n,v}$ and $\hat g_{n,v,v'}$ be the fits of the learner without the rows of outer fold $v$, and without the rows of outer fold $v$ and inner fold $v'$.
+Let $\hat L_{n,v}$ and $\hat R_{n,v}$ be the test loss of $\hat g_{n,v}$ on outer fold $v$ and the inner CV estimate of \cref{eq:inner-cv}.
+Suppose that the loss $\ell$ is bounded.
+```
+
 ### Regularity conditions and substantive assumptions
 
 A regularity condition is a condition that we are happy to assume and that we expect to hold quite generally. Different proofs of one result often use different regularity conditions. Two tests help:

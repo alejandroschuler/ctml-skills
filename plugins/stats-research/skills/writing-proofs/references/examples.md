@@ -145,13 +145,14 @@ The Lipschitz bound, with its constant $K$, and Jensen's inequality bound that m
 After:
 
 ```latex
-In this proof, let $m$ be the number of rows $Z_i$ in the validation fold, let $\mathbb P_m$ be the mean over these rows, and let
+In this proof, let $m$ be the number of rows $Z_i$ in the validation fold, and let $\mathbb P_m$ be the mean over these rows.
+Also in this proof, let
 \[
   U := (\mathbb P_m - \mathbb P)\{\ell(\hat g) - \ell(g^*)\}
   \quad\text{and}\quad
-  \hat w := \ell(\hat g) - \ell(g^*) - \mathbb P\{\ell(\hat g) - \ell(g^*)\},
+  \hat w := \ell(\hat g) - \ell(g^*) - \mathbb P\{\ell(\hat g) - \ell(g^*)\}
 \]
-where $\hat w$ is the centered difference between the loss of the fit and the loss of the fixed function $g^*$, so that $U = \mathbb P_m\hat w$ and $\mathbb P\hat w = 0$.
+be the first part of the term and the centered difference between the loss of the fit and the loss of the fixed function $g^*$, so that $U = \mathbb P_m\hat w$ and $\mathbb P\hat w = 0$.
 The bound $M$ on the loss, and the bound of a variance by the second moment, give
 \[
   |\hat w| \le 4M
