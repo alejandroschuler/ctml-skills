@@ -145,6 +145,20 @@
         "The result about kappa_n is not labelled a corollary of a separate lemma that holds the bound",
         "The proof of the result shows the lower bound on sigma_n and uses the bound to conclude that kappa_n tends to zero"
       ]
+    },
+    {
+      "id": 9,
+      "name": "cite-results-by-number-and-name",
+      "prompt": "the appendix proofs cite our lemmas as \\cref{lem:split-free-bound} and so on; make the citations follow our proof rules",
+      "fixture": "paper/ whose main.tex loads hyperref and cleveref and declares lemma, corollary and proposition with amsthm. The appendix holds Lemma 2 [Split-free bound] (label lem:split-free-bound), Corollary 1 [Root-n criterion] (label cor:root-n-criterion) and Proposition 4 [MSE of CV]. Their proofs and the prose between them cite these results with a bare \\cref, or with \\eqref for one display. One lemma, lem:split-variance, has no title.",
+      "expected_output": "Adds a preamble macro such as \\newcommand{\\namedcref}[1]{\\cref{#1} (\\nameref{#1})} and a capitalized variant for the start of a sentence, or writes the name next to each \\cref by hand. Replaces every citation of a theorem, proposition, lemma or corollary so that it prints the number and the name, such as 'Lemma 2 (Split-free bound)'. Gives lem:split-variance a short title so that it has a name. Leaves \\eqref citations of equations as they are.",
+      "files": [],
+      "assertions": [
+        "Every citation of a lemma, corollary or proposition prints its number and its name",
+        "The mechanism is \\nameref, through a macro or inline, or the name typed next to \\cref",
+        "lem:split-variance gets a short title",
+        "Citations of equations still use \\eqref"
+      ]
     }
   ]
 }
