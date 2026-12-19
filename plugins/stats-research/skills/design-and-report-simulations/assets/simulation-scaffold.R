@@ -180,17 +180,24 @@ cell_data <- function(dgp_name, n_obs, rep) {
 # every prediction any downstream step reads: the propensity, and the outcome
 # regression at the observed arm and at both counterfactual arms. Predictions
 # rather than models, because they are smaller and they are all that
-# estimators and accuracy summaries need.
+# estimators and accuracy summaries need. Each prediction function is called
+# once, on the rows of every draw and arm stacked, because each call has a
+# fixed cost on top of the work per row.
 fit_predict <- function(learner, train, draws) {
     pi_hat <- learner(select(train, W1, W2), train$A, binary = TRUE)
     mu_hat <- learner(select(train, A, W1, W2), train$Y, binary = FALSE)
-    map(draws, \(new) {
-        arm <- \(a) new |> mutate(A = a) |> select(A, W1, W2)
-        tibble(pi  = pi_hat(select(new, W1, W2)),
-               mu  = mu_hat(select(new, A, W1, W2)),
-               mu1 = mu_hat(arm(1)),
-               mu0 = mu_hat(arm(0)))
-    })
+    new <- bind_rows(draws)
+    m <- nrow(new)
+    arms <- bind_rows(new,                  # observed arm
+                      mutate(new, A = 1),   # everyone treated
+                      mutate(new, A = 0))   # no one treated
+    mu_arms <- mu_hat(select(arms, A, W1, W2))
+    preds <- tibble(pi  = pi_hat(select(new, W1, W2)),
+                    mu  = mu_arms[1:m],
+                    mu1 = mu_arms[(m + 1):(2 * m)],
+                    mu0 = mu_arms[(2 * m + 1):(3 * m)])
+    draw <- rep(names(draws), map_int(draws, nrow))
+    split(preds, factor(draw, levels = names(draws)))
 }
 
 # The expensive step, cached: one fit per learner and dataset, stored as its

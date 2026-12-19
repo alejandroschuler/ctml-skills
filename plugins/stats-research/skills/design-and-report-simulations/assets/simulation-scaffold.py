@@ -36,6 +36,14 @@ from typing import Callable, NamedTuple
 
 import numpy as np
 import pandas as pd
+import sklearn
+
+# scikit-learn checks every input value for NaN and infinity at each fit and
+# predict, and every hyperparameter's type and value at each fit. Simulated
+# data come from the DGP, so after the first smoke test the checks only cost
+# time; comment this line out for that test. The setting holds for one thread,
+# and run_sim() passes it to joblib's workers through sklearn.utils.parallel.
+sklearn.set_config(assume_finite=True, skip_parameter_validation=True)
 
 CACHE_DIR = Path("cache")   # local, and listed in .gitignore before the first run
 BASE_SEED = 20260916
@@ -164,7 +172,8 @@ def linear(X: np.ndarray, y: np.ndarray, binary: bool) -> Callable:
     from sklearn.linear_model import LinearRegression, LogisticRegression
 
     if binary:
-        fit = LogisticRegression(C=np.inf).fit(X, y)     # C=inf: unpenalized
+        # alpha=0: unpenalized (C=np.inf before scikit-learn 1.10)
+        fit = LogisticRegression(alpha=0).fit(X, y)
         return lambda Xn: fit.predict_proba(Xn)[:, 1]
     return LinearRegression().fit(X, y).predict
 
@@ -266,24 +275,22 @@ def fit_predict(learner: Callable, train: pd.DataFrame,
     every prediction any downstream step reads: the propensity, and the
     outcome regression at the observed arm and at both counterfactual arms.
     Predictions rather than models, because they are smaller and they are all
-    that estimators and accuracy summaries need."""
+    that estimators and accuracy summaries need. Each prediction function is
+    called once, on the rows of every draw and arm stacked, because each call
+    has a fixed cost on top of the work per row."""
     pi_hat = learner(train[["W1", "W2"]].to_numpy(), train["A"].to_numpy(), binary=True)
     mu_hat = learner(train[["A", "W1", "W2"]].to_numpy(), train["Y"].to_numpy(), binary=False)
 
-    def predict(new: pd.DataFrame) -> pd.DataFrame:
-        W = new[["W1", "W2"]].to_numpy()
-
-        def arm(a: float) -> np.ndarray:
-            return np.column_stack([np.full(len(new), a), W])
-
-        return pd.DataFrame({
-            "pi": pi_hat(W),
-            "mu": mu_hat(new[["A", "W1", "W2"]].to_numpy()),
-            "mu1": mu_hat(arm(1.0)),
-            "mu0": mu_hat(arm(0.0)),
-        })
-
-    return {name: predict(new) for name, new in draws.items()}
+    new = pd.concat(draws.values(), ignore_index=True)
+    W, A, m = new[["W1", "W2"]].to_numpy(), new[["A"]].to_numpy(), len(new)
+    mu = mu_hat(np.vstack([np.hstack([A, W]),                    # observed arm
+                           np.hstack([np.ones((m, 1)), W]),      # everyone treated
+                           np.hstack([np.zeros((m, 1)), W])]))   # no one treated
+    preds = pd.DataFrame({"pi": pi_hat(W), "mu": mu[:m],
+                          "mu1": mu[m:2 * m], "mu0": mu[2 * m:]})
+    ends = np.cumsum([len(d) for d in draws.values()])
+    return {name: preds.iloc[end - len(d):end].reset_index(drop=True)
+            for (name, d), end in zip(draws.items(), ends)}
 
 
 def learner_preds(d: CellData, learner_name: str) -> dict[str, pd.DataFrame]:
@@ -431,7 +438,9 @@ def run_sim(dgps=None, n_obs=None, reps=None, libraries=None, estimators=None,
     if n_jobs == 1:
         out = [run_cell(*c, libraries, estimators) for c in cells]
     else:
-        from joblib import Parallel, delayed
+        # Not joblib's own Parallel and delayed: these two pass the
+        # scikit-learn setting at the top of this file to the workers.
+        from sklearn.utils.parallel import Parallel, delayed
         out = Parallel(n_jobs=n_jobs)(
             delayed(run_cell)(*c, libraries, estimators) for c in cells)
     return {

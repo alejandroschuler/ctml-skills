@@ -67,6 +67,21 @@
         "Cache keys cover the inputs and the code or specification that produced each entry, so a changed learner, DGP or seed cannot return a stale entry",
         "Recommends a tiny run and then a pilot of roughly 100 to 200 repetitions, with the same code, before the full 1000-repetition run"
       ]
+    },
+    {
+      "id": 4,
+      "name": "python-sklearn-speed",
+      "prompt": "My Python simulation fits a LogisticRegression for the propensity score and a LinearRegression for the outcome on each of 2000 repetitions in 12 scenarios, then predicts on the estimation draw at the observed arm, under treatment and under control. I run the repetitions with joblib's Parallel(n_jobs=8). It is slow. How do I make it faster without changing the results?",
+      "expected_output": "Stack the rows of every draw and arm and call each prediction function once per fit. After a first smoke test with the checks on, turn off scikit-learn's input checks with sklearn.set_config(assume_finite=True, skip_parameter_validation=True), and pass the setting to the workers with Parallel and delayed from sklearn.utils.parallel, or set it inside the function each worker runs, since joblib's own Parallel does not carry it. Give the learners numpy arrays, not data frames. Give each fit one thread, since the repetitions already run in parallel.",
+      "files": [],
+      "assertions": [
+        "Recommends one predict call per fitted model on the stacked rows of all draws and arms, in place of one call per draw and arm",
+        "Recommends sklearn.set_config (or config_context) with assume_finite=True and skip_parameter_validation=True",
+        "Says that the setting does not reach joblib's worker processes by itself, and recommends Parallel and delayed from sklearn.utils.parallel or setting it inside the function each worker runs",
+        "Recommends passing numpy arrays to the learners instead of pandas data frames",
+        "Recommends one thread per fit, since the repetitions already run in parallel",
+        "Does not recommend a change that alters the fitted models, such as a looser solver tolerance or fewer iterations, as a way to keep the results the same"
+      ]
     }
   ]
 }
